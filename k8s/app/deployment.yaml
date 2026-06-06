@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+    spec:
+      containers:
+        - name: app
+          image: shop-app:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PG_HOST
+              value: "postgres-svc"
+            - name: REDIS_HOST
+              value: "redis-svc"
+            - name: RABBIT_HOST
+              value: "rabbitmq-svc"
+          envFrom:
+            - secretRef:
+                name: postgres-secret
+            - secretRef:
+                name: rabbitmq-secret

@@ -7,11 +7,15 @@ data:
   nginx.conf: |
     events {}
     http {
+      upstream app {
+        server app-svc:8000;
+      }
       server {
         listen 80;
         location / {
-          return 200 'Shop is coming soon!';
-          add_header Content-Type text/plain;
+          proxy_pass http://app;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
         }
         location /health {
           return 200 'ok';
